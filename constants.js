@@ -1,0 +1,8 @@
+exports.constant = {
+    NOT_FOUND : 404,
+    VALIDATION_ERROR : 400,
+    UNAUTHURIZED: 401,
+    FORBIDDIDEN:403,
+    SERVER_ERROR:500
+
+}

@@ -1,0 +1,206 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider     = "mysql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model menus {
+  id               Int         @id @default(autoincrement())
+  menu_name        String
+  menu_slug        String
+  menu_description String?     @db.VarChar(250)
+  menu_position    Int         @default(1) @db.TinyInt
+  status           Int         @default(1) @db.TinyInt
+  created_at       DateTime    @default(now())
+  updated_at       DateTime?   @updatedAt
+  pages            pages[]
+  sub_menus        sub_menus[]
+
+  @@map("menus")
+}
+
+model sub_menus {
+  id                   Int       @id @default(autoincrement())
+  sub_menu_name        String
+  sub_menu_slug        String
+  menu_id              Int       @default(0)
+  sub_menu_description String?   @db.VarChar(250)
+  sub_menu_position    Int       @default(1) @db.TinyInt
+  status               Int       @default(1) @db.TinyInt
+  created_at           DateTime  @default(now())
+  updated_at           DateTime? @updatedAt
+  menus                menus     @relation(fields: [menu_id], references: [id])
+  pages                pages[]
+
+  @@index([menu_id])
+  @@map("sub_menus")
+}
+
+model pages {
+  id                   Int       @id @default(autoincrement())
+  menu_id              Int
+  sub_menu_id          Int?
+  banner_content_title String?   @db.VarChar(150)
+  banner_content       String?   @db.Text
+  banner_images        String?   @db.Text
+  banner_redirect_url  String?   @db.VarChar(250)
+  meta_title           String?   @db.VarChar(100)
+  meta_keyword         String?   @db.VarChar(250)
+  meta_description     String?   @db.Text
+  section_content      Json? // title, redirect_url, content, image
+  status               Int       @default(1) @db.TinyInt
+  created_at           DateTime  @default(now())
+  updated_at           DateTime? @updatedAt
+
+  menus     menus      @relation(fields: [menu_id], references: [id])
+  sub_menus sub_menus? @relation(fields: [sub_menu_id], references: [id])
+
+  page_listing_images page_listing_images[]
+  page_sections       page_sections[]
+  page_content        page_content[]
+
+  @@index([menu_id])
+  @@index([sub_menu_id])
+  @@map("pages")
+}
+
+//Highlighting sections in the pages
+model page_sections {
+  id              Int       @id @default(autoincrement())
+  page_id         Int
+  section_title   String    @db.VarChar(150)
+  section_content String    @db.Text
+  section_image   String?   @db.VarChar(250)
+  status          Int       @default(1) @db.TinyInt
+  created_at      DateTime  @default(now())
+  updated_at      DateTime? @updatedAt
+
+  pages pages @relation(fields: [page_id], references: [id])
+
+  @@index([page_id])
+  @@map("page_sections")
+}
+
+//Multiple title and contents for each pages
+model page_content {
+  id            Int       @id @default(autoincrement())
+  page_id       Int
+  content_title String    @db.VarChar(150)
+  content       String    @db.Text
+  content_image String?   @db.VarChar(250)
+  status        Int       @default(1) @db.TinyInt
+  created_at    DateTime  @default(now())
+  updated_at    DateTime? @updatedAt
+
+  pages pages @relation(fields: [page_id], references: [id])
+
+  @@index([page_id])
+  @@map("page_content")
+}
+
+//like Teams/Client Companies and etc...
+model page_listing_images {
+  id                Int       @id @default(autoincrement())
+  page_id           Int
+  image_title       String    @db.VarChar(150)
+  image_sub_title   String?   @db.VarChar(150)
+  image_description String?   @db.VarChar(150)
+  image             String    @db.VarChar(250)
+  status            Int       @default(1) @db.TinyInt
+  created_at        DateTime  @default(now())
+  updated_at        DateTime? @updatedAt
+
+  pages pages @relation(fields: [page_id], references: [id])
+
+  @@index([page_id])
+  @@map("page_listing_images")
+}
+
+model common_settings {
+  id                 Int       @id @default(autoincrement())
+  site_url           String    @db.VarChar(250)
+  site_name          String    @db.VarChar(250)
+  primary_email      String    @db.VarChar(150)
+  secondary_email    String?   @db.VarChar(150)
+  primary_contact    String    @db.VarChar(20)
+  secondary_contact  String?   @db.VarChar(20)
+  primary_address    String    @db.Text
+  secondary_address  String?   @db.Text
+  latitude           String?   @db.VarChar(25)
+  longitude          String?   @db.VarChar(25)
+  google_captcha_key String?   @db.VarChar(100)
+  smtp_email         String?   @db.VarChar(100)
+  logo               String    @db.VarChar(250)
+  favicon            String    @db.VarChar(250)
+  created_at         DateTime  @default(now())
+  updated_at         DateTime? @updatedAt
+
+  @@map("common_settings")
+}
+
+model enquires {
+  id           Int       @id @default(autoincrement())
+  user_name    String    @db.VarChar(250)
+  user_email   String    @db.VarChar(150)
+  user_contact String    @db.VarChar(20)
+  user_address String?   @db.Text
+  user_message String?   @db.Text
+  status       Int       @default(1) @db.TinyInt
+  created_at   DateTime  @default(now())
+  updated_at   DateTime? @updatedAt
+
+  @@map("enquires")
+}
+
+model logs {
+  id         Int       @id @default(autoincrement())
+  from_email String    @db.VarChar(150)
+  to_email   String    @db.VarChar(150)
+  subject    String?   @db.VarChar(150)
+  content    String?   @db.Text
+  response   String?   @db.Text
+  created_at DateTime  @default(now())
+  updated_at DateTime? @updatedAt
+
+  @@map("logs")
+}
+
+model admin_user {
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String    @unique
+  password      String
+  phone         String    @unique
+  status        Boolean
+  superuser     Boolean   @default(false)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime? @updatedAt
+  is_deleted    Boolean   @default(false)
+  is_logged_in   Boolean   @default(false)
+  delete_master Boolean   @default(false)
+
+  @@index([status], map: "status_index")
+  @@map("admin_user")
+}
+model Captain {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  email               String   @unique
+  phone               String
+  dob                 DateTime
+  father_name         String
+  alternate_contact   String
+  player_type         String
+  shirt_size          String
+  jersey_number       Int
+  transaction_id      String
+  transaction_image   String ? 
+  experience          String ?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+}
